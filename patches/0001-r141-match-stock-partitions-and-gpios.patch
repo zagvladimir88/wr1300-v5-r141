@@ -1,0 +1,133 @@
+--- a/target/linux/hisilicon/luofu/R141/luofu_partition_wrt_ac1200_spi_nor.dtsi
++++ b/target/linux/hisilicon/luofu/R141/luofu_partition_wrt_ac1200_spi_nor.dtsi
+@@ -13,6 +13,9 @@
+ 
+ #undef HI_ENVA_OFFSET
+ #undef HI_ENVA_SIZE
++
++#undef HI_BDINFO_OFFSET
++#undef HI_BDINFO_SIZE
+ 
+ #undef HI_KERNELA_OFFSET
+ #undef HI_KERNELA_SIZE
+@@ -45,14 +48,18 @@
+ #define HI_FAC_OFFSET (HI_ENVA_OFFSET + HI_ENVA_SIZE)
+ #define HI_FAC_SIZE  (SZ_256K + SZ_64K)  /* jffs2_do_fill_super if (c->flash_size < 5*c->sector_size) */
+ 
+-#define HI_KERNELA_OFFSET (HI_FAC_OFFSET + HI_FAC_SIZE)
++/* Preserve the per-board data sector used by stock R141 firmware. */
++#define HI_BDINFO_OFFSET (HI_FAC_OFFSET + HI_FAC_SIZE)
++#define HI_BDINFO_SIZE   (SZ_64K)
++
++#define HI_KERNELA_OFFSET (HI_BDINFO_OFFSET + HI_BDINFO_SIZE)
+ #define HI_KERNELA_SIZE (SZ_2M + SZ_2M + SZ_1M)
+ 
+ #define HI_ROOTFSA_OFFSET (HI_KERNELA_OFFSET + HI_KERNELA_SIZE)
+ #define HI_ROOTFSA_SIZE  (SZ_16M + SZ_2M + SZ_2M)
+ 
+ #define HI_OTHER_OFFSET (HI_ROOTFSA_OFFSET + HI_ROOTFSA_SIZE)
+-#define HI_OTHER_SIZE  (SZ_32M - HI_ESBC_SIZE - HI_UBOOTA_SIZE - HI_ENVA_SIZE - HI_FAC_SIZE - HI_KERNELA_SIZE - HI_ROOTFSA_SIZE)
++#define HI_OTHER_SIZE  (SZ_32M - HI_ESBC_SIZE - HI_UBOOTA_SIZE - HI_ENVA_SIZE - HI_FAC_SIZE - HI_BDINFO_SIZE - HI_KERNELA_SIZE - HI_ROOTFSA_SIZE)
+ 
+ &fmc {
+     partitions {
+@@ -77,14 +84,19 @@
+             reg = <HI_FAC_OFFSET HI_FAC_SIZE>;
+         };
+         partition@4 {
++            label = "bdinfo";
++            reg = <HI_BDINFO_OFFSET HI_BDINFO_SIZE>;
++        };
++
++        partition@5 {
+             label = "kernela";
+             reg = <HI_KERNELA_OFFSET HI_KERNELA_SIZE>;
+         };
+-        partition@5 {
++        partition@6 {
+             label = "rootfsa";
+             reg = <HI_ROOTFSA_OFFSET HI_ROOTFSA_SIZE>;
+         };
+-        partition@6 {
++        partition@7 {
+             label = "rootfs_data";
+             reg = <HI_OTHER_OFFSET HI_OTHER_SIZE>;
+         };
+--- a/target/linux/hisilicon/luofu/R141/ac1200_spi_nor_wrt_overlay.dts
++++ b/target/linux/hisilicon/luofu/R141/ac1200_spi_nor_wrt_overlay.dts
+@@ -31,6 +31,18 @@
+ 				#address-cells = <1>;
+ 				#size-cells = <0>;
+ 				poll-interval = <20>;
++
++				reset {
++					label = "reset";
++					gpios = <&porta 25 GPIO_ACTIVE_LOW>;
++					linux,code = <KEY_RESTART>;
++				};
++
++				wps {
++					label = "wps";
++					gpios = <&porta 28 GPIO_ACTIVE_LOW>;
++					linux,code = <KEY_WPS_BUTTON>;
++				};
+ 			};
+ 
+ 			gpio-leds {
+@@ -38,7 +50,55 @@
+ 				power_led {
+ 					label = "oem:green:status";
+ 					gpios = <&porta 24 GPIO_ACTIVE_LOW>;
+-					deflate-state = "off";
++					default-state = "off";
++				};
++
++				internet_led {
++					label = "oem:green:internet";
++					gpios = <&porta 16 GPIO_ACTIVE_LOW>;
++					default-state = "off";
++				};
++
++				lan1_led {
++					label = "oem:green:lan1";
++					gpios = <&porta 2 GPIO_ACTIVE_LOW>;
++					default-state = "off";
++				};
++
++				lan2_led {
++					label = "oem:green:lan2";
++					gpios = <&porta 3 GPIO_ACTIVE_LOW>;
++					default-state = "off";
++				};
++
++				lan3_led {
++					label = "oem:green:lan3";
++					gpios = <&porta 4 GPIO_ACTIVE_LOW>;
++					default-state = "off";
++				};
++
++				lan4_led {
++					label = "oem:green:lan4";
++					gpios = <&porta 5 GPIO_ACTIVE_LOW>;
++					default-state = "off";
++				};
++
++				wan {
++					label = "oem:green:wan";
++					gpios = <&porta 7 GPIO_ACTIVE_LOW>;
++					default-state = "off";
++				};
++
++				wifi2 {
++					label = "oem:green:wifi";
++					gpios = <&porta 0 GPIO_ACTIVE_LOW>;
++					default-state = "off";
++				};
++
++				wifi5 {
++					label = "oem:green:wifi5g";
++					gpios = <&porta 1 GPIO_ACTIVE_LOW>;
++					default-state = "off";
+ 				};
+ 			};
+ 		};

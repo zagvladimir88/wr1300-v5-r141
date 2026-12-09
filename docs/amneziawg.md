@@ -1,0 +1,13 @@
+# AmneziaWG configuration for hardware validation
+
+The build includes AmneziaWG-Go, the `awg` command and a LuCI network protocol backed by netifd. The R141 kernel supplies TUN. The interface starts on demand after configuration. The LuCI form manages tunnel addresses, MTU, the uplink interface and route installation.
+
+1. Use a short logical interface name such as `homevpn`. Names may contain up to 11 ASCII letters, digits or underscores. The test interface in this example becomes `awg_homevpn`.
+2. Install the peer's `awg setconf` profile securely as `/etc/amneziawg/homevpn.conf`, owned by root with mode `0600` or `0400`. Retain the peer's `[Interface]` and `[Peer]` parameters, including its keys and AmneziaWG settings. Enter `Address`, `MTU` and DNS settings separately in OpenWrt. Remove `awg-quick`-specific directives such as `Address`, `DNS`, `Table` and hook commands from the `setconf` file.
+3. In LuCI, add a network interface with protocol **AmneziaWG (userspace)** and enter the tunnel addresses in CIDR notation. Select the logical uplink that reaches the peer endpoint when needed. Enable **Install routes for allowed IPs** for a routed client setup. The helper registers resolved peer endpoints with netifd before announcing the tunnel routes.
+4. For a full-tunnel IPv4 lab setup, use a peer with `AllowedIPs = 0.0.0.0/0`, assign the tunnel to a dedicated firewall zone and allow forwarding from `lan` to that zone. Enable masquerading on the tunnel zone unless the peer routes the LAN subnet back through the tunnel. Configure DNS to use resolvers reachable through the desired network path.
+5. To keep LAN clients from falling back to the WAN during tunnel downtime, remove the LAN-to-WAN forwarding rule in the lab firewall policy. Plan IPv6 separately. Configure `::/0`, IPv6 addresses and firewall rules for an IPv6-capable peer, or disable LAN IPv6 Internet forwarding for an IPv4-only test. Confirm both traffic paths from a LAN client.
+
+Default peer routes are installed as two more-specific routes per address family. This keeps the physical default route available for outer UDP traffic while the endpoint dependency can supply a host route. With route installation disabled, netifd configures the link and addresses and leaves route selection to OpenWrt's routing configuration.
+
+Use `ifstatus homevpn` to inspect netifd state, `awg show awg_homevpn` for handshake and transfer counters and `ip route get` to inspect route selection for the remote endpoint and a test destination. Verify the LAN forwarding policy, DNS, IPv6 and tunnel-down behavior from an actual client before using the router as a gateway. Keep connection profiles and keys in local device storage.
