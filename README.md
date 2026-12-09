@@ -2,7 +2,7 @@
 
 This repository builds and checks development components for the Cudy WR1300 UN5.0, board R141. It uses Cudy's OpenWrt 22.03.6 source tree for HiSilicon Luofu (`hisilicon/luofu`, `ac1200_spi_nor`), builds Linux 5.10.201 and adds LuCI and userspace AmneziaWG. OpenWrt 22.03 is a legacy development baseline for this hardware.
 
-**Status.** The ARM kernel, SquashFS root filesystem, DTB and DT overlay build successfully. The build verifies the partition map and GPIO assignments against stock evidence. The AmneziaWG binaries from the root filesystem pass a bidirectional TUN and UDP test under QEMU user-mode emulation. Device boot, Ethernet, Wi-Fi and LAN forwarding still require hardware validation. These are development components. Keep them out of the stock upgrade and recovery interfaces.
+**Status.** The ARM kernel, SquashFS root filesystem, DTB and DT overlay build successfully. The build verifies the partition map and GPIO assignments against stock evidence. In a three-machine QEMU lab, a separate LAN client reached a remote host through the built OpenWrt userspace, firewall and AmneziaWG tunnel. Retail boot, physical Ethernet, Wi-Fi and whole-home traffic still require hardware validation. These development components are unsuitable for the stock upgrade and recovery interfaces.
 
 ## Review requested from Cudy
 
@@ -46,6 +46,15 @@ sudo bash scripts/test-tunnel.sh "$artifacts/r141-rootfs.squashfs"
 ```
 
 The tunnel test runs the locally built ARM binaries in two temporary Linux network namespaces. See [validation notes](docs/validation.md) for what each test covers and [AmneziaWG configuration](docs/amneziawg.md) for the network interface and firewall setup to validate on hardware.
+
+An additional router integration test runs the built userspace on QEMU's generic ARM `virt` board. It uses a pinned Debian guest kernel and temporary Unix sockets for the virtual Ethernet links. The script checks the Debian package checksum before unpacking it. Run from a native Linux working directory.
+
+```sh
+sudo apt-get install -y qemu-system-arm fakeroot kmod
+deb=linux-image-6.1.0-50-armmp_6.1.176-1_armhf.deb
+curl -fLO "https://deb.debian.org/debian/pool/main/l/linux/$deb"
+fakeroot bash scripts/test-router.sh "$artifacts/r141-rootfs.squashfs" "$deb"
+```
 
 ## Sources and scope
 

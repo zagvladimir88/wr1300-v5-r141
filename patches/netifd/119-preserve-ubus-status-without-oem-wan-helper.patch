@@ -1,0 +1,22 @@
+--- a/scripts/netifd-proto.sh
++++ b/scripts/netifd-proto.sh
+@@ -344,8 +344,10 @@ _proto_notify() {
+ 	local interface="$1"
+ 	local options="$2"
+ 	json_add_string "interface" "$interface"
+-	ubus $options call network.interface notify_proto "$(json_dump)"
+-	[ -f "/usr/lib/libhi_owal_ssf.so" ] || msgsnd "$(json_dump)"
++	ubus $options call network.interface notify_proto "$(json_dump)" || return $?
++	if [ ! -f /usr/lib/libhi_owal_ssf.so ] && command -v msgsnd >/dev/null 2>&1; then
++		msgsnd "$(json_dump)" || :
++	fi
+ }
+ 
+ proto_send_update() {
+@@ -363,6 +365,5 @@ proto_send_update() {
+ 	_proto_push_array "neighbor6" "$PROTO_NEIGHBOR6" _proto_push_ipv6_neighbor
+ 	_proto_notify "$interface"
+-	[ -f "/usr/lib/libhi_owal_ssf.so" ] || msgsnd "$(json_dump)"
+ }
+ 
+ proto_export() {

@@ -57,6 +57,7 @@ for patch in "$repo"/patches/*.patch; do
         git apply "$patch"
     fi
 done
+install -m 644 "$repo"/patches/netifd/*.patch package/network/config/netifd/patches-hisilicon/
 dts_makefile=package/extra/hsan/feeds/hsan-dts/Makefile
 if ! grep -q '^PKG_FILE_DEPENDS:=' "$dts_makefile"; then
     sed -i '/^PKG_SRC=/a PKG_FILE_DEPENDS:=$(DEVICE_DTS_DIR) $(PKG_SRC)' "$dts_makefile"
