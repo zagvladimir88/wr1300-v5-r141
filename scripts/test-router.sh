@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
 set -euo pipefail
 if [[ $# != 2 ]]; then
     echo "Usage: $0 R141_ROOTFS DEBIAN_ARMMP_KERNEL_DEB" >&2

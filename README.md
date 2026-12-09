@@ -64,4 +64,4 @@ The repository contains build scripts, profile settings, the R141 DTS patch and 
 - OpenWrt definitions for WR1300 V1–V4 and the V4 bring-up discussion. Those boards use the MediaTek `ramips/mt7621` target. [OpenWrt image definitions](https://github.com/openwrt/openwrt/blob/main/target/linux/ramips/image/mt7621.mk), [OpenWrt issue 22082](https://github.com/openwrt/openwrt/issues/22082)
 - AmneziaWG userspace implementation and CLI at their pinned upstream revisions. [AmneziaWG-Go](https://github.com/amnezia-vpn/amneziawg-go/tree/08fe3d33bbb116be09a6183d02609311b8b0c9e8), [AmneziaWG tools](https://github.com/amnezia-vpn/amneziawg-tools/tree/ee0f0a9aa34ff0a0da4b3433b9512781cfe02843)
 
-Project code is licensed under [GPL-2.0-only](LICENSE). Upstream sources retain their respective licenses and notices. No upstream or vendor firmware bundles are tracked here.
+This repository is provided for Cudy's engineering review. Upstream components retain their original terms and notices.
